@@ -63,6 +63,13 @@ function checkLine(line: string): { chars: number; bytes: number; words: number 
   if (words.length !== WORDS) {
     abort(`the line is ${words.length} words; the brief asks for exactly ${WORDS}`);
   }
+  // No names: the line is said to a whole room, not to one named
+  // person — so no word past the first may start with a capital
+  // letter (other than the pronoun "I").
+  const rest = words.slice(1);
+  if (rest.some((w) => /^[A-Z]/.test(w) && w !== "I")) {
+    abort("the line must not name anyone: no capitalised word past the first");
+  }
   const chars = [...line].length;
   if (chars < 1 || chars > MAX_CHARS) {
     abort(`the line is ${chars} characters; the limit is 1-${MAX_CHARS}`);
